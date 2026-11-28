@@ -2,7 +2,7 @@
 
 Nome provisório. Party game digital de humor coletivo: uma carta pergunta, cartas resposta e um juiz rotativo. Joga no celular, sem cadastro, entrando por código ou link.
 
-**Status:** Etapas 3, 4, 6 e 7 concluídas. Etapa 5 (multiplayer e telas) jogável localmente; falta publicar no Supabase/Vercel.
+**Status:** publicado em **https://scragbadum.vercel.app** (Supabase us-west-2 + Vercel pdx1). Etapas 1 a 8 concluídas; Etapa 9 (publicação) concluída com pendências listadas no plano.
 
 - [Plano de desenvolvimento](docs/PLANO_DE_DESENVOLVIMENTO.md)
 - [Identidade visual e protótipo](docs/identidade-visual/index.html)
@@ -106,6 +106,15 @@ Salas sem atividade há 2 horas são fechadas pela função `close_inactive_room
 select cron.schedule('fechar-salas-inativas', '*/15 * * * *', $$select public.close_inactive_rooms()$$);
 select cron.schedule('limpar-limites', '17 4 * * *', $$select public.purge_rate_limits()$$);
 ```
+
+### Produção atual
+
+| Peça | Onde |
+|---|---|
+| Site | https://scragbadum.vercel.app (Vercel, funções em `pdx1`, Oregon) |
+| Banco e login | Supabase, projeto `Scragbadum` (região `us-west-2`) |
+| Usuário do banco do servidor | `scragbadum_app` (migration `20261124000500`); senha só na variável `SUPABASE_DB_URL` da Vercel |
+| Publicar uma nova versão | `npx vercel@68.0.0 deploy --prod` (ou conectar o repositório na Vercel para publicar a cada push) |
 
 ### Primeiro administrador
 
