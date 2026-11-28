@@ -1,0 +1,9 @@
+# Não enviar para a Vercel: dependências e resultados locais (a Vercel instala e compila sozinha)
+node_modules
+.next
+test-results
+playwright-report
+blob-report
+coverage
+.env*
+!.env.example
