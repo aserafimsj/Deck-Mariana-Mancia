@@ -200,9 +200,10 @@ export function createPgStore(pool: pg.Pool): Store {
     recordHistory: (roomId, state, events) => recordHistory(pool, roomId, state, events),
 
     async ensureAuthUser(id) {
-      // Em produção a conta sempre existe (criada pelo login anônimo do Supabase), então só lê.
-      // A inserção só acontece com o login local de teste, em bancos de desenvolvimento.
-      const { rowCount } = await pool.query("select 1 from auth.users where id = $1", [id]);
+      // Em produção, todo usuário já tem perfil (criado por gatilho no login anônimo do Supabase),
+      // e o usuário do servidor nem tem acesso ao esquema auth. A inserção só acontece com o
+      // login local de teste, em bancos de desenvolvimento.
+      const { rowCount } = await pool.query("select 1 from public.profiles where id = $1", [id]);
       if (!rowCount) await pool.query("insert into auth.users (id, is_anonymous) values ($1, true) on conflict (id) do nothing", [id]);
     },
   };

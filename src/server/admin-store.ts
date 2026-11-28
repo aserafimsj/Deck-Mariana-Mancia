@@ -323,17 +323,14 @@ export function createAdminStore(pool: pg.Pool) {
     },
 
     async listStaff() {
-      const { rows } = await pool.query(
-        `select u.id, u.email, array_agg(ur.role order by ur.role) as roles, min(ur.granted_at) as since
-         from public.user_roles ur join auth.users u on u.id = ur.user_id
-         group by u.id, u.email order by min(ur.granted_at)`,
-      );
-      return rows.map((r) => ({ id: r.id, email: r.email, roles: r.roles as Role[], since: r.since.toISOString() }));
+      // Via função SECURITY DEFINER: o usuário do servidor não lê o esquema auth diretamente.
+      const { rows } = await pool.query<{ id: string; email: string | null; roles: Role[]; since: Date }>("select * from public.staff_members()");
+      return rows.map((r) => ({ id: r.id, email: r.email, roles: r.roles, since: r.since.toISOString() }));
     },
 
     async grantRole(email: string, role: Role) {
-      const { rows } = await pool.query<{ id: string }>("select id from auth.users where lower(email) = lower($1)", [email]);
-      if (!rows[0]) {
+      const { rows } = await pool.query<{ id: string | null }>("select public.user_id_by_email($1) as id", [email]);
+      if (!rows[0]?.id) {
         throw new AdminError(404, "USER_NOT_FOUND", "Não há conta com esse e-mail. Crie o usuário no painel do Supabase (Authentication > Users) e tente de novo.");
       }
       await pool.query("insert into public.user_roles (user_id, role) values ($1, $2) on conflict do nothing", [rows[0].id, role]);
