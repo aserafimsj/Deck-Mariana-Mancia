@@ -7,6 +7,11 @@ export const AVATARS = [
   { id: "amigo-1", label: "Cabelo grisalho e cachimbo" },
   { id: "amigo-2", label: "Black power e argolas douradas" },
   { id: "amigo-3", label: "Cachos castanhos e bigode" },
+  { id: "amigo-4", label: "Black power, óculos e colar de búzios" },
+  { id: "amigo-5", label: "Cabelo raspado, óculos e brincos de coração" },
+  { id: "amigo-6", label: "Óculos escuros na cabeça e bigode" },
+  { id: "amigo-7", label: "Tranças ruivas e loiras" },
+  { id: "amigo-8", label: "Cachos castanhos e olhos verdes" },
 ] as const;
 
 export type AvatarId = (typeof AVATARS)[number]["id"];
