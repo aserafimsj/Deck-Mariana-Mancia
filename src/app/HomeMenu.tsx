@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
-import { Button } from "@/components/ui/Button";
+import { GameCard } from "@/components/game/GameCard";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Hint, TextInput } from "@/components/ui/Field";
 import { useNicknameField } from "@/hooks/useDefaultNickname";
 import { api } from "@/lib/client/api";
@@ -36,7 +37,11 @@ export function HomeMenu() {
     const nickname = validNickname();
     if (!nickname) return;
     setBusy(true);
-    const r = await api.createRoom(nickname, profile.avatar, DEFAULT_ROOM_SETTINGS);
+    const r = await api.createRoom(
+      nickname,
+      profile.avatar,
+      DEFAULT_ROOM_SETTINGS,
+    );
     if (!r.ok) {
       setBusy(false);
       return setError(r.error.message);
@@ -49,14 +54,30 @@ export function HomeMenu() {
   }
 
   return (
-    <>
-      <section aria-labelledby="perfil" className="relative grid gap-4 rounded-[22px] border-2 border-breu-3 bg-breu-2 px-4 pt-8 pb-5 shadow-dura">
-        <h2 id="perfil" className="absolute -top-4 left-1/2 -translate-x-1/2 -rotate-2 rounded-xl border-2 border-black bg-amarelo px-4 py-1 font-display text-lg whitespace-nowrap text-tinta shadow-[3px_3px_0_#000]">
+    // Celular: uma coluna. Computador: quem joga à esquerda, o resto à direita.
+    <div className="grid flex-1 gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-start lg:gap-10">
+      <section
+        aria-labelledby="perfil"
+        className="relative grid gap-4 rounded-[22px] border-2 border-breu-3 bg-breu-2 px-4 pt-8 pb-5 shadow-dura lg:gap-5 lg:px-8 lg:pt-12 lg:pb-8"
+      >
+        <h2
+          id="perfil"
+          className="absolute -top-4 left-1/2 -translate-x-1/2 -rotate-2 rounded-xl border-2 border-black bg-amarelo px-4 py-1 font-display text-lg whitespace-nowrap text-tinta shadow-[3px_3px_0_#000]"
+        >
           QUEM VAI JOGAR?
         </h2>
-        <AvatarPicker name={profile.value} value={profile.avatar} onChange={profile.setAvatar} label="Escolher avatar" />
+        <AvatarPicker
+          name={profile.value}
+          value={profile.avatar}
+          onChange={profile.setAvatar}
+          label="Escolher avatar"
+          size="hero"
+        />
         <div className="grid gap-1.5">
-          <label htmlFor="home-nick" className="text-center text-[13px] font-extrabold tracking-[.06em] text-texto-2 uppercase">
+          <label
+            htmlFor="home-nick"
+            className="text-center text-[13px] font-extrabold tracking-[.06em] text-texto-2 uppercase"
+          >
             Seu apelido
           </label>
           <TextInput
@@ -81,40 +102,98 @@ export function HomeMenu() {
           )}
         </div>
         <div className="grid grid-cols-[1fr_1.25fr] gap-2.5">
-          <Button variant="secondary" onClick={() => goTo("/entrar")} className="px-3">
+          <Button
+            variant="secondary"
+            onClick={() => goTo("/entrar")}
+            className="px-3"
+          >
             <DoorIcon /> Entrar
           </Button>
           <Button onClick={play} disabled={busy} className="px-3">
             <PadIcon /> {busy ? "Criando" : "Jogar!"}
           </Button>
         </div>
-        <button type="button" onClick={() => goTo("/criar")} className="justify-self-center text-sm font-extrabold text-ciano underline underline-offset-4">
+        <button
+          type="button"
+          onClick={() => goTo("/criar")}
+          className="justify-self-center text-sm font-extrabold text-ciano underline underline-offset-4"
+        >
           Criar sala escolhendo as regras
         </button>
       </section>
 
-      <Link href="/festa" className="group flex items-center gap-3 rounded-[18px] border-2 border-rosa bg-rosa/10 p-3.5 transition-transform active:scale-[.98]">
-        <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-xl bg-rosa text-tinta">
-          <PhoneIcon />
-        </span>
-        <span className="grid min-w-0 flex-1">
-          <strong className="font-display text-[15px] text-papel">FESTA AO VIVO</strong>
-          <span className="text-sm text-texto-2">Um celular só, passando de mão em mão.</span>
-        </span>
-        <span aria-hidden="true" className="font-display text-xl text-rosa">→</span>
-      </Link>
-    </>
+      <div className="flex flex-col gap-6 lg:gap-5">
+        <div
+          className="relative mx-auto hidden h-56 w-full max-w-[320px] lg:block"
+          aria-hidden="true"
+        >
+          <div className="absolute top-0 left-4 w-[140px] -rotate-[10deg]">
+            <GameCard
+              kind="question"
+              text="Qual é o segredo para conquistar alguém?"
+              size="sm"
+            />
+          </div>
+          <div className="absolute top-3 right-4 w-[140px] rotate-[8deg]">
+            <GameCard kind="answer" text="Um boleto vencido." size="sm" />
+          </div>
+        </div>
+        <Link
+          href="/festa"
+          className="group flex items-center gap-3 rounded-[18px] border-2 border-rosa bg-rosa/10 p-3.5 transition-transform active:scale-[.98]"
+        >
+          <span
+            aria-hidden="true"
+            className="grid size-12 shrink-0 place-items-center rounded-xl bg-rosa text-tinta"
+          >
+            <PhoneIcon />
+          </span>
+          <span className="grid min-w-0 flex-1">
+            <strong className="font-display text-[15px] text-papel">
+              FESTA AO VIVO
+            </strong>
+            <span className="text-sm text-texto-2">
+              Um celular só, passando de mão em mão.
+            </span>
+          </span>
+          <span aria-hidden="true" className="font-display text-xl text-rosa">
+            →
+          </span>
+        </Link>
+        <nav
+          className="mt-auto grid grid-cols-2 gap-2.5"
+          aria-label="Mais opções"
+        >
+          <ButtonLink href="/como-jogar" variant="ghost">
+            Como jogar
+          </ButtonLink>
+          <ButtonLink href="/configuracoes" variant="ghost">
+            Configurações
+          </ButtonLink>
+        </nav>
+      </div>
+    </div>
   );
 }
 
 const DoorIcon = () => (
-  <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden="true" fill="currentColor">
+  <svg
+    viewBox="0 0 24 24"
+    className="size-5 shrink-0"
+    aria-hidden="true"
+    fill="currentColor"
+  >
     <path d="M5 3h10a1 1 0 0 1 1 1v16H4V4a1 1 0 0 1 1-1Zm8 9.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM17 6h2a1 1 0 0 1 1 1v13h-3V6ZM2 20h20v2H2v-2Z" />
   </svg>
 );
 
 const PadIcon = () => (
-  <svg viewBox="0 0 24 24" className="size-6 shrink-0" aria-hidden="true" fill="currentColor">
+  <svg
+    viewBox="0 0 24 24"
+    className="size-6 shrink-0"
+    aria-hidden="true"
+    fill="currentColor"
+  >
     <path d="M7 6h10a5 5 0 0 1 4.9 6l-.9 4.4A2.5 2.5 0 0 1 16.6 18l-2.1-2h-5l-2.1 2a2.5 2.5 0 0 1-4.4-1.6L2.1 12A5 5 0 0 1 7 6Zm1 3v1.5H6.5v1.5H8v1.5h1.5V12H11v-1.5H9.5V9H8Zm8.5 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm-2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" />
   </svg>
 );

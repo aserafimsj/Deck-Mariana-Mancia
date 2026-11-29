@@ -54,7 +54,7 @@ export function RoomScreen() {
 
   return (
     // O primeiro toque libera o áudio (exigência dos navegadores, principalmente no iPhone).
-    <Screen>
+    <Screen wide="game">
       <div className="contents" onPointerDown={unlockAudio}>
       <p className="sr-only" aria-live="polite">
         {effects.announcement}

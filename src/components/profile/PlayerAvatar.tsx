@@ -6,6 +6,10 @@ const SIZES = {
   sm: "size-[38px] text-[15px]",
   md: "size-16 text-2xl",
   lg: "size-36 text-6xl",
+  /** Galeria: cresce no computador. */
+  picker: "size-16 text-2xl sm:size-24 sm:text-4xl lg:size-28",
+  /** Avatar principal da tela inicial: maior no computador. */
+  hero: "size-36 text-6xl lg:size-48 lg:text-7xl",
 } as const;
 
 /**

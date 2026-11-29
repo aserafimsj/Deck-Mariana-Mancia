@@ -215,7 +215,7 @@ export function SubmittingPhase({ view, send, busy, serverNow }: PhaseProps) {
           <h2 className="text-xs font-black tracking-[.1em] text-texto-2 uppercase">
             Sua mão · {need === 2 ? "escolha 2, na ordem" : "toque para escolher"}
           </h2>
-          <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pt-4 pb-3">
+          <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pt-4 pb-3 lg:mx-0 lg:grid lg:grid-cols-7 lg:overflow-visible lg:px-0">
             {me.hand.map((c, i) => {
               const order = picked.indexOf(c.id);
               return (
@@ -224,7 +224,7 @@ export function SubmittingPhase({ view, send, busy, serverNow }: PhaseProps) {
                   type="button"
                   onClick={() => toggle(c.id)}
                   aria-pressed={order >= 0}
-                  className={`relative w-[140px] shrink-0 snap-center text-left transition-transform duration-150 ${i % 2 ? "rotate-2" : "-rotate-2"}`}
+                  className={`relative w-[140px] shrink-0 snap-center text-left lg:w-auto transition-transform duration-150 ${i % 2 ? "rotate-2" : "-rotate-2"}`}
                 >
                   <GameCard kind="answer" text={c.text} selected={order >= 0} />
                   {need === 2 && order >= 0 && (
@@ -272,7 +272,7 @@ export function JudgingPhase({ view, send, busy, serverNow }: PhaseProps) {
             ? `${nick(view, r.judgeId)} está escolhendo...`
             : `${nick(view, r.judgeId)} está revelando as respostas.`}
       </p>
-      <div className="grid grid-cols-2 gap-3.5">
+      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
         {r.answers.map((a) => {
           const hidden = a.cards === null;
           // As respostas são reveladas em ordem: só a próxima da fila pode ser tocada, e é ela que vira.

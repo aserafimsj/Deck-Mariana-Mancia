@@ -199,7 +199,7 @@ function FestaRoot() {
   }
 
   return (
-    <Screen>
+    <Screen wide="game">
       <ExitBar onExit={() => setSaved((s) => ({ ...s, game: null, flow: FRESH_FLOW }))} />
       <div className="flex flex-1 flex-col gap-5" aria-live="polite">
         {body}
