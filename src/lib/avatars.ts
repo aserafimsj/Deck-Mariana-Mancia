@@ -16,6 +16,11 @@ export const AVATARS = [
   { id: "amigo-10", label: "Cabelo castanho ondulado e gola alta" },
   { id: "amigo-11", label: "Óculos redondos e cavanhaque" },
   { id: "amigo-12", label: "Óculos de aviador antigo e argola" },
+  { id: "robo", label: "Robô de visor azul" },
+  { id: "gato-ninja", label: "Gato ninja de faixa vermelha" },
+  { id: "ninja-ruiva", label: "Ninja ruiva de máscara" },
+  { id: "dino-nerd", label: "Dinossauro de óculos e gravata-borboleta" },
+  { id: "mago", label: "Mago de chapéu estrelado" },
 ] as const;
 
 export type AvatarId = (typeof AVATARS)[number]["id"];
