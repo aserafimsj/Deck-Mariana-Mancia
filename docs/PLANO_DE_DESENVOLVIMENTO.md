@@ -476,7 +476,9 @@ D3 a D9 seguem com as recomendações acima como padrão até você dizer o cont
 
 1. **Conteúdo sexual envolvendo menores.** Crime (ECA, art. 241); proibido em qualquer contexto.
 2. **Cartas cuja graça é desumanizar um grupo** por raça, etnia, religião, orientação sexual, identidade de gênero ou deficiência. Incitar discriminação é crime no Brasil (Lei 7.716/89; o STF estendeu a homofobia e a transfobia). Piadas que *tocam* nesses temas podem existir; o que sai é a carta que existe só para atacar o grupo.
-3. **Pessoas reais privadas citadas pelo nome.** Risco de difamação.
+3. **Pessoas privadas (não famosas) citadas pelo nome.** Risco de difamação de quem não é figura pública.
+
+**Famosos e marcas são permitidos** (decisão de 29/11): o jogo é só para diversão, sem intenção de difamar. Celebridades, influenciadores, políticos, programas e marcas podem aparecer nas cartas. A única régua é não afirmar como fato um crime ou algo grave e inventado sobre uma pessoa real.
 
 Na prática o nível 4 continua pesadíssimo, porque o choque vem das combinações que os próprios jogadores montam. Eu escrevo cartas dos níveis 1 a 4 dentro desses limites. As que você trouxer do Patuscada passam pela mesma régua.
 

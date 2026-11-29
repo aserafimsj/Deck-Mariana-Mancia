@@ -66,14 +66,6 @@ describe("baralho base", () => {
     }
   });
 
-  it("não cita nomes de pessoas, marcas ou programas reais conhecidos", () => {
-    // Lista de verificação: nomes que já apareceram em rascunhos e não podem voltar.
-    const proibidos = ["faustao", "uber", "tiktok", "instagram", "herbalife", "bbb", "vickvaporub", "whatsappweb"];
-    for (const c of [...data.perguntas, ...data.respostas]) {
-      for (const termo of proibidos) expect(norm(c.texto).includes(termo), `"${c.texto}" contém ${termo}`).toBe(false);
-    }
-  });
-
   it("supabase/seed.sql está atualizado com o JSON (rode `pnpm cartas`)", () => {
     expect(readFileSync(path.join(ROOT, "supabase/seed.sql"), "utf8")).toBe(buildSeed(data));
   });
