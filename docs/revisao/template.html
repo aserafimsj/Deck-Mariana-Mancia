@@ -1,0 +1,350 @@
+<title>Revisão das Cartas Scragbadum</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Bungee&display=swap">
+<style>
+/* Revisão do baralho: uma lista de cartas no visual do jogo (pergunta = carta preta, resposta = papel),
+   com decisão por carta salva no banco da página para o Claude aplicar no jogo. Tema único escuro (marca). */
+:root {
+  color-scheme: dark;
+  --breu: #15101A; --breu-2: #211A28; --breu-3: #31283B; --carta-preta: #0C090F;
+  --papel: #F3EFE7; --tinta: #15101A; --texto: #EEE7F3; --texto-2: #AE9FBB; --papel-2: #6b6175;
+  --amarelo: #FFCC1A; --rosa: #FF3D8B; --ciano: #3FE0CF; --vermelho: #FF4B3E; --verde: #3FE07A;
+  --f-display: "Bungee", Impact, "Arial Black", sans-serif;
+  --f-texto: "Archivo", "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--breu); color: var(--texto); font-family: var(--f-texto); font-size: 16px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 40px; -webkit-font-smoothing: antialiased;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--breu); }
+:focus-visible { outline: 3px solid var(--ciano); outline-offset: 2px; }
+button { font: inherit; color: inherit; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 14px; }
+h1 { margin: 0; font-family: var(--f-display); font-size: clamp(22px, 5vw, 30px); color: var(--papel); line-height: 1.1; text-wrap: balance; }
+h1 .b { color: var(--amarelo); }
+.intro { color: var(--texto-2); font-size: 14px; max-width: 65ch; margin: 0; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--breu); padding-block: 12px 10px; display: grid; gap: 10px; border-bottom: 2px solid var(--breu-3); }
+.progress { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.track { flex: 1 1 200px; height: 10px; background: var(--breu-3); border-radius: 99px; overflow: hidden; display: flex; }
+.track i { display: block; height: 100%; }
+.counts { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.counts span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; background: currentColor; }
+.c-manter { color: var(--verde); } .c-cortar { color: var(--vermelho); } .c-editar { color: var(--amarelo); } .c-falta { color: var(--texto-2); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.seg { display: inline-flex; background: var(--breu-2); border-radius: 10px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: none; padding: 7px 11px; border-radius: 8px; font-size: 13px; font-weight: 800; cursor: pointer; color: var(--texto-2); white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--amarelo); color: var(--tinta); }
+select, input[type="search"], input[type="text"], textarea {
+  background: var(--breu); color: var(--texto); border: 2px solid var(--breu-3); border-radius: 10px; font: 700 14px var(--f-texto); padding: 8px 10px; min-height: 40px;
+}
+select:focus, input:focus, textarea:focus { outline: none; border-color: var(--amarelo); }
+input[type="search"] { flex: 1 1 180px; min-width: 0; }
+.status { font-size: 12px; color: var(--texto-2); min-height: 1em; }
+.status.warn { color: var(--amarelo); font-weight: 700; }
+.list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.item { border-radius: 14px; padding: 14px 14px 12px; display: grid; gap: 10px; border: 3px solid transparent; }
+.item.preta { background: var(--carta-preta); color: var(--papel); box-shadow: 4px 4px 0 var(--rosa); }
+.item.branca { background: var(--papel); color: var(--tinta); box-shadow: 4px 4px 0 #000; }
+.item[data-d="manter"] { border-color: var(--verde); }
+.item[data-d="cortar"] { border-color: var(--vermelho); }
+.item[data-d="editar"] { border-color: var(--amarelo); }
+.txt { font-weight: 800; font-stretch: 92%; font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
+.item[data-d="cortar"] .txt { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .65; }
+.blank { display: inline-block; min-width: 2.6em; border-bottom: 3px solid var(--amarelo); transform: translateY(-3px); }
+.item.branca .blank { border-color: var(--rosa); }
+.new { font-weight: 800; font-stretch: 92%; font-size: 15px; overflow-wrap: anywhere; }
+.item.preta .new { color: var(--amarelo); } .item.branca .new { color: #9a5b00; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; font-weight: 800; }
+.lv { font-family: var(--f-display); font-size: 11px; padding: 3px 7px; border-radius: 7px; color: var(--tinta); }
+.lv1 { background: var(--ciano); } .lv2 { background: var(--amarelo); } .lv3 { background: var(--rosa); }
+.lv4 { background: repeating-linear-gradient(-45deg, var(--vermelho) 0 8px, #ff7a70 8px 16px); }
+.item.preta .muted { color: var(--texto-2); } .item.branca .muted { color: var(--papel-2); }
+.pick2 { background: var(--amarelo); color: var(--tinta); font-family: var(--f-display); font-size: 10px; padding: 3px 6px; border-radius: 6px; }
+.chip-d { margin-left: auto; font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; color: var(--tinta); }
+.chip-d.manter { background: var(--verde); } .chip-d.cortar { background: var(--vermelho); } .chip-d.editar { background: var(--amarelo); }
+.note { font-size: 13px; font-style: italic; overflow-wrap: anywhere; }
+.actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.act { min-height: 44px; border-radius: 10px; border: 2px solid; font-weight: 900; font-size: 14px; cursor: pointer; background: transparent; }
+.item.preta .act { border-color: var(--breu-3); color: var(--papel); }
+.item.branca .act { border-color: #d8d0c2; color: var(--tinta); }
+.act[aria-pressed="true"].manter { background: var(--verde); border-color: var(--verde); color: var(--tinta); }
+.act[aria-pressed="true"].cortar { background: var(--vermelho); border-color: var(--vermelho); color: var(--tinta); }
+.act[aria-pressed="true"].editar { background: var(--amarelo); border-color: var(--amarelo); color: var(--tinta); }
+.editor { display: grid; gap: 8px; padding: 10px; border-radius: 10px; background: var(--breu-2); color: var(--texto); }
+.editor label { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-2); display: grid; gap: 4px; }
+.editor textarea { min-height: 70px; resize: vertical; font-size: 15px; }
+.editor .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+.editor .row > * { flex: 1 1 160px; }
+.btn { min-height: 44px; border-radius: 10px; border: 0; padding: 0 16px; font-family: var(--f-display); font-size: 14px; cursor: pointer; background: var(--amarelo); color: var(--tinta); box-shadow: 3px 3px 0 #000; }
+.btn.ghost { background: var(--breu-3); color: var(--texto); box-shadow: none; font-family: var(--f-texto); font-weight: 800; }
+.hint { font-size: 12px; color: var(--texto-2); }
+.empty { text-align: center; color: var(--texto-2); padding: 30px 10px; border: 2px dashed var(--breu-3); border-radius: 14px; }
+.more { justify-self: center; }
+section.ideas { display: grid; gap: 10px; background: var(--breu-2); border-radius: 14px; padding: 14px; margin-top: 10px; }
+section.ideas h2 { margin: 0; font-family: var(--f-display); font-size: 18px; color: var(--papel); }
+.ideas form { display: grid; gap: 8px; }
+.ideas .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ideas .row > * { flex: 1 1 140px; }
+.ideas ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.ideas li { display: flex; gap: 10px; align-items: center; background: var(--breu); border-radius: 10px; padding: 8px 10px; }
+.ideas li span.t { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.x { min-width: 36px; min-height: 36px; border-radius: 8px; border: 0; background: var(--breu-3); color: var(--texto-2); font-weight: 900; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:8px;padding-top:18px">
+    <h1>REVISÃO DAS CARTAS DO SCRAG<span class="b">B</span>ADUM!</h1>
+    <p class="intro">Marque cada carta: <b>Manter</b>, <b>Cortar</b> ou <b>Editar</b> (texto, nível e um comentário). Toque de novo para desfazer. Tudo fica salvo aqui; quando terminar, avise o Claude para aplicar no jogo.</p>
+  </header>
+
+  <div class="bar">
+    <div class="progress">
+      <div class="track" id="track" aria-hidden="true"></div>
+      <div class="counts" id="counts" aria-live="polite"></div>
+    </div>
+    <div class="filters">
+      <div class="seg" role="group" aria-label="Tipo de carta" id="f-tipo">
+        <button data-v="todas" aria-pressed="true">Todas</button><button data-v="pergunta" aria-pressed="false">Perguntas</button><button data-v="resposta" aria-pressed="false">Respostas</button>
+      </div>
+      <select id="f-status" aria-label="Situação">
+        <option value="falta">Falta revisar</option>
+        <option value="todas">Todas</option>
+        <option value="manter">Mantidas</option>
+        <option value="cortar">Cortadas</option>
+        <option value="editar">Editadas</option>
+      </select>
+      <select id="f-nivel" aria-label="Nível de humor">
+        <option value="0">Todos os níveis</option>
+        <option value="1">1 · De Leve</option><option value="2">2 · Picante</option><option value="3">3 · Pesado</option><option value="4">4 · Sem Filtro</option>
+      </select>
+      <input type="search" id="f-busca" placeholder="Buscar no texto" aria-label="Buscar no texto">
+    </div>
+    <p class="status" id="status" role="status">Carregando suas marcações...</p>
+  </div>
+
+  <ul class="list" id="list"></ul>
+  <button class="btn ghost more" id="more" hidden>Mostrar mais</button>
+
+  <section class="ideas" aria-labelledby="ideas-t">
+    <h2 id="ideas-t">IDEIAS DE CARTAS NOVAS</h2>
+    <p class="hint">Escreva perguntas (use ___ para a lacuna) ou respostas que você quer no jogo.</p>
+    <form id="idea-form">
+      <textarea id="idea-text" placeholder="Ex.: O que a vizinha esconde no varal?" aria-label="Texto da carta nova" maxlength="200" required></textarea>
+      <div class="row">
+        <select id="idea-tipo" aria-label="Tipo"><option value="resposta">Resposta</option><option value="pergunta">Pergunta</option></select>
+        <select id="idea-nivel" aria-label="Nível"><option value="1">1 · De Leve</option><option value="2" selected>2 · Picante</option><option value="3">3 · Pesado</option><option value="4">4 · Sem Filtro</option></select>
+        <button class="btn" type="submit">Adicionar</button>
+      </div>
+    </form>
+    <ul id="ideas"></ul>
+  </section>
+</div>
+
+<script>
+// Cartas do baralho base (content/baralho-base.json), geradas por scripts/gerar-revisao.mjs.
+// id estável: P### (perguntas) e R### (respostas), na ordem do arquivo.
+const CARDS = /*__CARDS__*/[];
+const NIVEL = { 1: "De Leve", 2: "Picante", 3: "Pesado", 4: "Sem Filtro" };
+const PAGE = 60;
+const LOCAL_KEY = "scragbadum:revisao:v1";
+
+const state = { decisions: {}, ideas: [], online: false, filters: { tipo: "todas", status: "falta", nivel: 0, busca: "" }, limit: PAGE, editing: null };
+let db = null;
+
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const withBlanks = (t) => esc(t).replace(/_{3,}/g, '<span class="blank" aria-label="lacuna"></span>');
+const $ = (id) => document.getElementById(id);
+
+// ---------- Armazenamento ----------
+function loadLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "null"); } catch { return null; } }
+function saveLocal() { try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ decisions: state.decisions, ideas: state.ideas })); } catch { /* sem armazenamento */ } }
+
+function setStatus(text, warn = false) { const el = $("status"); el.textContent = text; el.classList.toggle("warn", warn); }
+
+async function connect() {
+  const timer = setTimeout(() => offline("Sem conexão com o salvamento online."), 10000);
+  try { db = await claude?.use?.("db"); } catch { db = null; }
+  if (!db) { clearTimeout(timer); offline("O salvamento online não está disponível nesta tela."); return; }
+  db.collection("revisao").onSnapshot((snap) => {
+    clearTimeout(timer);
+    const next = {};
+    for (const d of snap.docs) if (d.exists) next[d.id] = d.data();
+    state.decisions = next;
+    state.online = true;
+    setStatus(snap.metadata.hasPendingWrites ? "Salvando..." : "Tudo salvo. O Claude consegue ler suas marcações.");
+    render();
+  }, (e) => { clearTimeout(timer); offline(`Salvamento online interrompido (${e.code}).`); });
+  db.collection("novas").onSnapshot((snap) => {
+    state.ideas = snap.docs.filter((d) => d.exists).map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.criadoEm || 0) - (b.criadoEm || 0));
+    renderIdeas();
+  }, () => {});
+}
+
+function offline(msg) {
+  if (state.online) return;
+  db = null;
+  const saved = loadLocal();
+  if (saved) { state.decisions = saved.decisions || {}; state.ideas = saved.ideas || []; }
+  setStatus(`${msg} Suas marcações ficam só neste aparelho: abra a página pelo link do Claude para salvar online.`, true);
+  render(); renderIdeas();
+}
+
+async function writeDecision(card, body) {
+  if (body === null) delete state.decisions[card.id]; else state.decisions[card.id] = body;
+  render();
+  if (!db) { saveLocal(); return; }
+  try {
+    const ref = db.collection("revisao").doc(card.id);
+    if (body === null) await ref.delete(); else await ref.set(body);
+  } catch (e) {
+    setStatus(`Não salvou (${e.code}). Tente de novo em instantes.`, true);
+  }
+}
+
+async function addIdea(idea) {
+  if (!db) { state.ideas.push({ id: "local-" + Date.now(), ...idea }); saveLocal(); renderIdeas(); return; }
+  try { await db.collection("novas").add(idea); } catch (e) { setStatus(`Ideia não salvou (${e.code}).`, true); }
+}
+async function removeIdea(id) {
+  if (!db) { state.ideas = state.ideas.filter((x) => x.id !== id); saveLocal(); renderIdeas(); return; }
+  try { await db.collection("novas").doc(id).delete(); } catch (e) { setStatus(`Não removeu (${e.code}).`, true); }
+}
+
+// ---------- Decisões ----------
+function decide(card, d) {
+  const cur = state.decisions[card.id];
+  if (d === "editar") { state.editing = state.editing === card.id ? null : card.id; render(); return; }
+  if (cur?.decisao === d) { writeDecision(card, null); return; } // desfazer
+  writeDecision(card, { decisao: d, tipo: card.tipo, original: card.texto, nivelOriginal: card.nivel, atualizadoEm: Date.now() });
+}
+
+function saveEdit(card, form) {
+  const texto = form.querySelector("textarea").value.trim().replace(/\s+/g, " ");
+  const nivel = Number(form.querySelector("select").value);
+  const nota = form.querySelector("input").value.trim();
+  if (!texto) return;
+  state.editing = null;
+  const changed = texto !== card.texto || nivel !== card.nivel;
+  writeDecision(card, {
+    decisao: changed ? "editar" : (nota ? "editar" : "manter"),
+    tipo: card.tipo, original: card.texto, nivelOriginal: card.nivel,
+    texto, nivel, nota, atualizadoEm: Date.now(),
+  });
+}
+
+// ---------- Desenho ----------
+function counts() {
+  const c = { manter: 0, cortar: 0, editar: 0 };
+  for (const card of CARDS) { const d = state.decisions[card.id]?.decisao; if (d) c[d]++; }
+  return { ...c, falta: CARDS.length - c.manter - c.cortar - c.editar };
+}
+
+function renderBar() {
+  const c = counts();
+  const total = CARDS.length;
+  $("track").innerHTML = ["manter", "editar", "cortar"].map((k) => `<i style="width:${(c[k] / total) * 100}%;background:var(--${k === "manter" ? "verde" : k === "cortar" ? "vermelho" : "amarelo"})"></i>`).join("");
+  $("counts").innerHTML = `<span class="c-falta">${total - c.falta} de ${total} revisadas</span><span class="c-manter">${c.manter} manter</span><span class="c-editar">${c.editar} editar</span><span class="c-cortar">${c.cortar} cortar</span>`;
+}
+
+function filtered() {
+  const f = state.filters;
+  const q = f.busca.trim().toLowerCase();
+  return CARDS.filter((card) => {
+    const d = state.decisions[card.id]?.decisao;
+    if (f.tipo !== "todas" && card.tipo !== f.tipo) return false;
+    if (f.nivel && card.nivel !== f.nivel) return false;
+    if (f.status === "falta" && d) return false;
+    if (["manter", "cortar", "editar"].includes(f.status) && d !== f.status) return false;
+    if (q && !card.texto.toLowerCase().includes(q) && !(state.decisions[card.id]?.texto || "").toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function itemHtml(card) {
+  const dec = state.decisions[card.id];
+  const d = dec?.decisao;
+  const isQ = card.tipo === "pergunta";
+  const editedText = dec?.texto && dec.texto !== card.texto ? dec.texto : null;
+  const editedLevel = dec?.nivel && dec.nivel !== card.nivel ? dec.nivel : null;
+  const editing = state.editing === card.id;
+  return `<li class="item ${isQ ? "preta" : "branca"}" data-id="${card.id}" ${d ? `data-d="${d}"` : ""}>
+    <div class="meta">
+      <span class="lv lv${card.nivel}">${esc(NIVEL[card.nivel]).toUpperCase()}</span>
+      ${editedLevel ? `<span class="muted">→</span><span class="lv lv${editedLevel}">${esc(NIVEL[editedLevel]).toUpperCase()}</span>` : ""}
+      <span class="muted">${isQ ? "Pergunta" : "Resposta"} · ${esc(card.categoria)} · ${card.id}</span>
+      ${isQ && (card.texto.match(/_{3,}/g) || []).length === 2 ? '<span class="pick2">ESCOLHA 2</span>' : ""}
+      ${d ? `<span class="chip-d ${d}">${d === "manter" ? "Manter" : d === "cortar" ? "Cortar" : "Editar"}</span>` : ""}
+    </div>
+    <p class="txt" style="margin:0">${withBlanks(card.texto)}</p>
+    ${editedText ? `<p class="new" style="margin:0">Novo texto: ${withBlanks(editedText)}</p>` : ""}
+    ${dec?.nota ? `<p class="note muted" style="margin:0">Comentário: ${esc(dec.nota)}</p>` : ""}
+    ${editing ? `<form class="editor" data-edit="${card.id}">
+        <label>Texto<textarea maxlength="200">${esc(dec?.texto || card.texto)}</textarea></label>
+        <div class="row">
+          <label>Nível<select>${[1, 2, 3, 4].map((n) => `<option value="${n}" ${(dec?.nivel || card.nivel) === n ? "selected" : ""}>${n} · ${NIVEL[n]}</option>`).join("")}</select></label>
+          <label>Comentário (opcional)<input type="text" maxlength="200" value="${esc(dec?.nota || "")}" placeholder="Ex.: fraca, trocar por algo sobre futebol"></label>
+        </div>
+        <p class="hint" style="margin:0">${isQ ? "Use ___ para cada lacuna (duas lacunas = ESCOLHA 2)." : "Termine com ponto final."}</p>
+        <div class="row"><button class="btn" type="submit">Salvar</button><button class="btn ghost" type="button" data-cancel>Cancelar</button></div>
+      </form>` : `<div class="actions">
+        <button class="act manter" data-act="manter" aria-pressed="${d === "manter"}">Manter</button>
+        <button class="act cortar" data-act="cortar" aria-pressed="${d === "cortar"}">Cortar</button>
+        <button class="act editar" data-act="editar" aria-pressed="${d === "editar"}">Editar</button>
+      </div>`}
+  </li>`;
+}
+
+function render() {
+  renderBar();
+  const list = filtered();
+  const shown = list.slice(0, state.limit);
+  $("list").innerHTML = shown.length
+    ? shown.map(itemHtml).join("")
+    : `<li class="empty">${state.filters.status === "falta" ? "Nada faltando com esses filtros. 🎉" : "Nenhuma carta com esses filtros."}</li>`;
+  $("more").hidden = list.length <= state.limit;
+  $("more").textContent = `Mostrar mais (${list.length - shown.length} restantes)`;
+}
+
+function renderIdeas() {
+  $("ideas").innerHTML = state.ideas.map((i) => `<li><span class="lv lv${Number(i.nivel) || 2}">${esc(NIVEL[Number(i.nivel)] || "").toUpperCase()}</span><span class="t">${esc(i.tipo === "pergunta" ? "Pergunta" : "Resposta")}: ${withBlanks(i.texto)}</span><button class="x" data-del="${esc(i.id)}" aria-label="Remover ideia">×</button></li>`).join("");
+}
+
+// ---------- Eventos ----------
+$("list").addEventListener("click", (e) => {
+  const li = e.target.closest(".item"); if (!li) return;
+  const card = CARDS.find((c) => c.id === li.dataset.id);
+  const act = e.target.closest("[data-act]");
+  if (act) decide(card, act.dataset.act);
+  if (e.target.closest("[data-cancel]")) { state.editing = null; render(); }
+});
+$("list").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const form = e.target.closest("[data-edit]");
+  saveEdit(CARDS.find((c) => c.id === form.dataset.edit), form);
+});
+$("f-tipo").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  $("f-tipo").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  state.filters.tipo = b.dataset.v; state.limit = PAGE; render();
+});
+$("f-status").addEventListener("change", (e) => { state.filters.status = e.target.value; state.limit = PAGE; render(); });
+$("f-nivel").addEventListener("change", (e) => { state.filters.nivel = Number(e.target.value); state.limit = PAGE; render(); });
+let t; $("f-busca").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.filters.busca = e.target.value; state.limit = PAGE; render(); }, 200); });
+$("more").addEventListener("click", () => { state.limit += PAGE; render(); });
+$("idea-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const texto = $("idea-text").value.trim().replace(/\s+/g, " ");
+  if (!texto) return;
+  addIdea({ texto, tipo: $("idea-tipo").value, nivel: Number($("idea-nivel").value), criadoEm: Date.now() });
+  $("idea-text").value = "";
+});
+$("ideas").addEventListener("click", (e) => { const b = e.target.closest("[data-del]"); if (b) removeIdea(b.dataset.del); });
+
+render();
+connect();
+</script>
