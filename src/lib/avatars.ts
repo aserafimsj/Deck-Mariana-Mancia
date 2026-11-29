@@ -1,7 +1,8 @@
 /**
  * Avatares que o jogador pode escolher. Imagens em public/avatars (256x256, webp).
  * Para adicionar um: coloque o arquivo em public/avatars e uma linha aqui. O id fica gravado
- * no estado da partida, então nunca reaproveite um id para outra imagem.
+ * no estado da partida, então nunca reaproveite um id para outra imagem. A ordem da lista
+ * é a ordem da galeria (os ids não precisam estar em sequência).
  */
 export const AVATARS = [
   { id: "amigo-1", label: "Cabelo grisalho e cachimbo" },
@@ -15,6 +16,9 @@ export const AVATARS = [
   { id: "amigo-9", label: "Cabelo ruivo e casaco de pelúcia" },
   { id: "amigo-10", label: "Cabelo castanho ondulado e gola alta" },
   { id: "amigo-11", label: "Óculos redondos e cavanhaque" },
+  // Mesma pessoa em duas versões; ficam ao lado do amigo-11 na galeria (pedido do dono do jogo).
+  { id: "amigo-17", label: "Barba, cabelo cacheado e brinco de cruz" },
+  { id: "amigo-18", label: "Barba, cabelo cacheado e óculos redondos" },
   { id: "amigo-12", label: "Óculos de aviador antigo e argola" },
   { id: "amigo-13", label: "Cabelo rosa e chapéu com carinha sorridente" },
   { id: "amigo-14", label: "Cabelo longo, barba e tatuagem no pescoço" },
