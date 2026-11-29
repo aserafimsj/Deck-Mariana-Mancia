@@ -17,6 +17,7 @@ Nome provisório. Party game digital de humor coletivo: uma carta pergunta, cart
 | Avatares | Galeria em `public/avatars` + lista em `src/lib/avatars.ts`. Aparecem na sala, no placar e no ranking. Para adicionar: imagem quadrada 256x256 em webp e uma linha na lista (nunca reaproveite um id). |
 | Festa ao vivo (`/festa`) | Um celular só, passando de mão em mão, com tela de "passe o celular" entre as pessoas. Mesmo motor e mesmas telas da partida online; o estado fica no aparelho e funciona sem internet. |
 | Como jogar, Configurações | Funcionando. |
+| Chat de voz | Opcional, pelo LiveKit Cloud: botão "Entrar na voz" na sala, mudo, quem está falando aparece com anel na lista. Liga com `LIVEKIT_URL`, `LIVEKIT_API_KEY` e `LIVEKIT_API_SECRET` na Vercel; sem elas o botão não aparece. |
 | Identidade visual (cores, fontes, cartas, botões) | Componentes prontos em `src/components`. |
 | Banco de dados | Esquema completo e regras de acesso (RLS). |
 | Cartas | 107 perguntas e 308 respostas originais nos 4 níveis, em `content/baralho-base.json`. |

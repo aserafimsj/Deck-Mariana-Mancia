@@ -24,7 +24,8 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self'",
-  `connect-src 'self' ${supabaseOrigins()}`.trim(),
+  // LiveKit Cloud (chat de voz): o cliente escolhe a região mais próxima, em subdomínios de livekit.cloud.
+  `connect-src 'self' ${supabaseOrigins()} https://*.livekit.cloud wss://*.livekit.cloud`.replace(/\s+/g, " "),
   "worker-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",
@@ -40,7 +41,7 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
 ];
 
 const nextConfig: NextConfig = {

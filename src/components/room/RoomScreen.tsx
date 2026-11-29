@@ -19,6 +19,7 @@ import { NICKNAME_MAX, nicknameSchema } from "@/lib/nickname";
 import { normalizeRoomCode } from "@/lib/room-code";
 import { BannerOverlay, Confetti } from "./Celebration";
 import { Level4Warning } from "./Level4Warning";
+import { VoiceProvider } from "./VoiceChat";
 import { GameOverPhase, JudgingPhase, LobbyPhase, PausedPhase, RoundResultPhase, SubmittingPhase, type PhaseProps } from "./phases";
 
 /** Tela da sala: uma rota só, que muda conforme a fase da partida. */
@@ -70,6 +71,7 @@ export function RoomScreen() {
         <span className="font-display text-[22px] tracking-[.08em] text-papel">{code}</span>
         <LevelBadge level={view.settings.humorLevel} />
       </header>
+      <VoiceProvider code={code} active={Boolean(view.you) && !view.you?.needsLevel4Accept}>
       {room.offline && (
         <p role="status" className="rounded-xl bg-breu-3 px-3 py-2 text-center text-sm font-bold">
           Sem conexão. Tentando de novo...
@@ -93,6 +95,7 @@ export function RoomScreen() {
       ) : (
         <GameOverPhase {...props} onLeave={() => void leave()} />
       )}
+      </VoiceProvider>
 
       <Sheet open={confirmLeave} title="Sair da sala?" onClose={() => setConfirmLeave(false)}>
         <p className="text-sm text-texto-2">Você pode voltar depois pelo mesmo código. Seus pontos ficam guardados.</p>
