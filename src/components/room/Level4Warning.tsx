@@ -16,7 +16,7 @@ export function Level4Warning({ open, confirmLabel, onConfirm, onCancel }: { ope
         <li>Religião, política e drogas</li>
         <li>Combinações que podem ofender de verdade</li>
       </ul>
-      <p className="text-sm font-bold">O que não aparece nem aqui: conteúdo sexual com menores, cartas feitas para atacar um grupo e nomes de pessoas reais.</p>
+      <p className="text-sm font-bold">O que não aparece nem aqui: conteúdo sexual com menores, cartas feitas para atacar um grupo e pessoas comuns (não famosas) citadas pelo nome.</p>
       <label htmlFor={id} className="flex items-start gap-2.5 text-sm font-extrabold">
         <input id={id} type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="mt-0.5 size-[22px] shrink-0 accent-vermelho" />
         Tenho 18 anos ou mais e topo jogar assim.

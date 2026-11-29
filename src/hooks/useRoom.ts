@@ -116,9 +116,9 @@ export function useRoom(code: string) {
   );
 
   const join = useCallback(
-    async (nickname: string, acceptedLevel4?: boolean) => {
+    async (nickname: string, avatar: string | null, acceptedLevel4?: boolean) => {
       setState((s) => ({ ...s, busy: true }));
-      const r = await api.join(code, nickname, acceptedLevel4);
+      const r = await api.join(code, nickname, avatar, acceptedLevel4);
       apply(r, true);
       setState((s) => ({ ...s, busy: false }));
       return r;

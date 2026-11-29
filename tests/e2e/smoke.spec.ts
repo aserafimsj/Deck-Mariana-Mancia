@@ -4,8 +4,11 @@ test.describe("fundação", () => {
   test("tela inicial mostra o logo e o menu, sem rolagem lateral", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Scragbadum!" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Jogar", exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Entrar em uma sala" })).toBeVisible();
+    await expect(page.getByLabel("Seu apelido")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Escolher avatar" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Jogar!/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Entrar/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Festa ao vivo/i })).toBeVisible();
     await expect(page.getByRole("link", { name: "Como jogar" })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
@@ -71,5 +74,20 @@ test.describe("fundação", () => {
     expect(csp).toContain("default-src 'self'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(res.headers()["strict-transport-security"]).toContain("max-age=");
+  });
+
+  test("modo festa: um celular só, com avatar e passagem para o juiz", async ({ page }) => {
+    await page.goto("/festa");
+    for (const [i, n] of ["Ana", "Bia", "Caio"].entries()) await page.getByLabel(`Nome do jogador ${i + 1}`).fill(n);
+    await page.getByRole("button", { name: "Avatar do jogador 2" }).click();
+    await page.getByRole("button", { name: /argolas/i }).click();
+    await page.getByRole("button", { name: "Começar a farra" }).click();
+    await expect(page.getByText("Passe o celular para o juiz")).toBeVisible();
+    await page.getByRole("button", { name: /^Pronto, passar para/ }).click();
+    await page.getByRole("button", { name: /mostrar cartas/ }).click();
+    await expect(page.getByRole("region", { name: "Sua mão" })).toBeVisible();
+    // Recarregar não perde a partida: o estado fica no aparelho.
+    await page.reload();
+    await expect(page.getByRole("region", { name: "Sua mão" })).toBeVisible();
   });
 });

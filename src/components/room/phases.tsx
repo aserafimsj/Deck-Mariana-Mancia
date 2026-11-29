@@ -13,7 +13,7 @@ import type { PlayerView } from "@/engine";
 import type { ClientAction } from "@/lib/api-schemas";
 import { fillCard } from "@/lib/card-text";
 import { LIMITS } from "@/lib/game-config";
-import { PlayerList, Progress, Scoreboard, TimerRing } from "./parts";
+import { Avatar, PlayerList, Progress, Scoreboard, TimerRing } from "./parts";
 import { SettingsControls } from "./SettingsControls";
 
 export type PhaseProps = {
@@ -403,6 +403,7 @@ export function GameOverPhase({ view, send, busy, onLeave }: PhaseProps & { onLe
         {res.ranking.map((r) => (
           <li key={r.id} className={`flex items-center gap-2.5 rounded-xl bg-breu-2 px-3 py-2 ${r.rank === 1 ? "shadow-[inset_0_0_0_2px_var(--color-amarelo)]" : ""}`}>
             <span className="w-8 font-display text-texto-2">{r.rank}º</span>
+            <Avatar name={r.nickname} seat={0} avatar={r.avatar} />
             <span className="min-w-0 flex-1 truncate font-extrabold">{r.nickname}</span>
             <span className="font-display text-lg text-amarelo tabular-nums">{r.score}</span>
           </li>

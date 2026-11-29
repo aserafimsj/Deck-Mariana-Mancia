@@ -2,10 +2,10 @@
 // - Guarda a "casca" do app e os arquivos estáticos para abrir rápido e funcionar como app instalado.
 // - Sem internet, mostra a página /offline em vez da tela de erro do navegador.
 // - NUNCA guarda respostas da API: o estado do jogo vem sempre do servidor.
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = `scragbadum-shell-${VERSION}`;
 const STATIC = `scragbadum-static-${VERSION}`;
-const PRECACHE = ["/", "/offline", "/como-jogar", "/configuracoes", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const PRECACHE = ["/", "/offline", "/festa", "/como-jogar", "/configuracoes", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -32,7 +32,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
   // Arquivos com hash no nome nunca mudam: cache primeiro.
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/avatars/")) {
     event.respondWith(
       caches.open(STATIC).then(async (cache) => {
         const hit = await cache.match(request);

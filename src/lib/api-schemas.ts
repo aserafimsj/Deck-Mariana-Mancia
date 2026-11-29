@@ -8,11 +8,13 @@ import { roomSettingsSchema } from "./game-config";
 
 export const createRoomBody = z.object({
   nickname: z.string().max(64),
+  avatar: z.string().max(40).nullable().optional(),
   settings: roomSettingsSchema.partial().optional(),
 });
 
 export const joinRoomBody = z.object({
   nickname: z.string().max(64),
+  avatar: z.string().max(40).nullable().optional(),
   acceptedLevel4: z.boolean().optional(),
 });
 

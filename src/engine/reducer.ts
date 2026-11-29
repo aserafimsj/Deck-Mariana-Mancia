@@ -1,5 +1,6 @@
 import { LIMITS, roomSettingsSchema, type RoomSettings } from "@/lib/game-config";
 import { nicknameSchema } from "@/lib/nickname";
+import { normalizeAvatar, type AvatarId } from "@/lib/avatars";
 import { gameError } from "./errors";
 import { Rng } from "./rng";
 import type {
@@ -35,6 +36,7 @@ type Tx = { s: GameState; rng: Rng; now: number; events: GameEvent[]; cards?: Ca
 export function createGameState(opts: {
   hostId: string;
   hostNickname: string;
+  hostAvatar?: string | null;
   settings?: Partial<RoomSettings>;
   seed: number;
   now: number;
@@ -48,7 +50,7 @@ export function createGameState(opts: {
     hostId: opts.hostId,
     settings,
     players: {
-      [opts.hostId]: newPlayer(opts.hostId, nickname, 0, opts.now, settings.humorLevel === 4),
+      [opts.hostId]: newPlayer(opts.hostId, nickname, normalizeAvatar(opts.hostAvatar), 0, opts.now, settings.humorLevel === 4),
     },
     deck: { black: [], white: [], blackDiscard: [], whiteDiscard: [] },
     round: null,
@@ -62,10 +64,11 @@ export function createGameState(opts: {
   };
 }
 
-function newPlayer(id: string, nickname: string, seat: number, now: number, acceptedLevel4: boolean): PlayerState {
+function newPlayer(id: string, nickname: string, avatar: AvatarId | null, seat: number, now: number, acceptedLevel4: boolean): PlayerState {
   return {
     id,
     nickname,
+    avatar,
     seat,
     status: "active",
     connected: true,
@@ -419,6 +422,7 @@ function handle(tx: Tx, action: GameAction, actor: Actor): GameError | null {
       const parsed = nicknameSchema.safeParse(action.nickname);
       if (!parsed.success) return gameError("INVALID_NICKNAME", parsed.error.issues[0]?.message);
       const nickname = parsed.data;
+      const avatar = normalizeAvatar(action.avatar);
       const existing = s.players[actor.id];
       if (existing?.status === "kicked") return gameError("KICKED");
       if (nicknameTaken(s, nickname, actor.id)) return gameError("NICKNAME_TAKEN");
@@ -432,6 +436,7 @@ function handle(tx: Tx, action: GameAction, actor: Actor): GameError | null {
         existing.connected = true;
         existing.disconnectedAt = null;
         existing.nickname = nickname;
+        existing.avatar = avatar;
         existing.acceptedLevel4 = accepted;
         return null;
       }
@@ -443,10 +448,11 @@ function handle(tx: Tx, action: GameAction, actor: Actor): GameError | null {
         existing.connected = true;
         existing.disconnectedAt = null;
         existing.nickname = nickname;
+        existing.avatar = avatar;
         existing.acceptedLevel4 = accepted;
       } else {
         const seat = Math.max(-1, ...Object.values(s.players).map((p) => p.seat)) + 1;
-        s.players[actor.id] = newPlayer(actor.id, nickname, seat, now, accepted);
+        s.players[actor.id] = newPlayer(actor.id, nickname, avatar, seat, now, accepted);
       }
       const player = s.players[actor.id]!;
       if (isRunning(s) || s.phase === "paused") player.hand.push(...drawWhite(tx, s.settings.handSize - player.hand.length));

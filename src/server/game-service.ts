@@ -43,7 +43,7 @@ function respond(code: string, version: number, state: GameState, userId: string
   return { ok: true, data: { code, version, serverNow: now, view: projectFor(state, userId, now) } };
 }
 
-export async function createRoom(deps: Deps, userId: string, input: { nickname: string; settings?: Partial<RoomSettings> }): Promise<ServiceResult> {
+export async function createRoom(deps: Deps, userId: string, input: { nickname: string; avatar?: string | null; settings?: Partial<RoomSettings> }): Promise<ServiceResult> {
   const nickname = nicknameSchema.safeParse(input.nickname);
   if (!nickname.success) return fail(422, "INVALID_NICKNAME", nickname.error.issues[0]?.message ?? "Apelido inválido.");
   const settings = roomSettingsSchema.safeParse(input.settings ?? {});
@@ -54,6 +54,7 @@ export async function createRoom(deps: Deps, userId: string, input: { nickname: 
   const state = createGameState({
     hostId: userId,
     hostNickname: nickname.data,
+    hostAvatar: input.avatar,
     settings: settings.data,
     seed: seedFromBytes(deps.randomBytes(4)),
     now,
@@ -182,9 +183,9 @@ function publicSignature(s: GameState): string {
   return JSON.stringify([s.hostId, bucket, s.settings, players]);
 }
 
-export function joinRoom(deps: Deps, userId: string, code: string, input: { nickname: string; acceptedLevel4?: boolean }) {
+export function joinRoom(deps: Deps, userId: string, code: string, input: { nickname: string; avatar?: string | null; acceptedLevel4?: boolean }) {
   return deps.store.ensureAuthUser(userId).then(() =>
-    transition(deps, userId, code, { action: { type: "JOIN", nickname: input.nickname, acceptedLevel4: input.acceptedLevel4 }, clientActionId: null }),
+    transition(deps, userId, code, { action: { type: "JOIN", nickname: input.nickname, avatar: input.avatar, acceptedLevel4: input.acceptedLevel4 }, clientActionId: null }),
   );
 }
 

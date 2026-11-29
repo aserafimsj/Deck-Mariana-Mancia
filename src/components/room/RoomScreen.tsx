@@ -6,7 +6,7 @@ import { useState } from "react";
 import { LevelBadge } from "@/components/game/LevelBadge";
 import { StickyActions } from "@/components/ui/StickyActions";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { Hint, Label, TextInput } from "@/components/ui/Field";
+import { ProfileFields } from "@/components/profile/ProfileFields";
 import { Sheet } from "@/components/ui/Modal";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/ScreenHeader";
@@ -120,7 +120,7 @@ function JoinGate({ code, levelFour, join, busy, full }: { code: string; levelFo
     const parsed = nicknameSchema.safeParse(nickname.value);
     if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Apelido inválido.");
     if (levelFour && !accepted) return setAskLevel4(true);
-    const r = await join(parsed.data, accepted);
+    const r = await join(parsed.data, nickname.avatar, accepted);
     if (r.ok) nickname.remember(parsed.data);
     else setError(r.error.message);
   }
@@ -136,27 +136,16 @@ function JoinGate({ code, levelFour, join, busy, full }: { code: string; levelFo
     >
       <section className="grid gap-2 text-center">
         <h1 className="font-display text-2xl text-papel">TE CHAMARAM PRA FARRA!</h1>
-        <p className="text-texto-2">Escolhe um apelido para entrar na sala {code}.</p>
+        <p className="text-texto-2">Escolhe apelido e avatar para entrar na sala {code}.</p>
       </section>
-      <div className="grid gap-1.5">
-        <Label htmlFor="join-nick">Seu apelido</Label>
-        <TextInput
-          id="join-nick"
-          value={nickname.value}
-          onChange={(e) => {
-            nickname.setValue(e.target.value);
-            setError(null);
-          }}
-          maxLength={NICKNAME_MAX + 8}
-          autoComplete="nickname"
-          aria-invalid={error !== null}
-          aria-describedby="join-hint"
-          autoFocus
-        />
-        <Hint id="join-hint" error={error !== null}>
-          {error ?? (full ? "A sala está cheia no momento." : `Até ${NICKNAME_MAX} caracteres.`)}
-        </Hint>
-      </div>
+      <ProfileFields
+        id="join-nick"
+        profile={nickname}
+        error={error}
+        hint={full ? "A sala está cheia no momento." : `Até ${NICKNAME_MAX} caracteres.`}
+        onEdit={() => setError(null)}
+        autoFocus={!nickname.value}
+      />
       <StickyActions>
         <Button type="submit" block disabled={busy}>
           {busy ? "Entrando..." : "Entrar na sala"}

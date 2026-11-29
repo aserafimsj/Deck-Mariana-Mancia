@@ -51,8 +51,8 @@ async function withBusyRetry(run: () => Promise<ApiResult>): Promise<ApiResult> 
 }
 
 export const api = {
-  createRoom: (nickname: string, settings: Partial<RoomSettings>) => call("POST", "/api/rooms", { nickname, settings }),
-  join: (code: string, nickname: string, acceptedLevel4?: boolean) => call("POST", `/api/rooms/${code}/join`, { nickname, acceptedLevel4 }),
+  createRoom: (nickname: string, avatar: string | null, settings: Partial<RoomSettings>) => call("POST", "/api/rooms", { nickname, avatar, settings }),
+  join: (code: string, nickname: string, avatar: string | null, acceptedLevel4?: boolean) => call("POST", `/api/rooms/${code}/join`, { nickname, avatar, acceptedLevel4 }),
   view: (code: string) => call("GET", `/api/rooms/${code}`),
   act: (code: string, action: ClientAction) => {
     const clientActionId = crypto.randomUUID(); // o mesmo id em todas as tentativas: nunca duplica

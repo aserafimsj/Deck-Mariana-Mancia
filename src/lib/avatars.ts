@@ -1,0 +1,27 @@
+/**
+ * Avatares que o jogador pode escolher. Imagens em public/avatars (256x256, webp).
+ * Para adicionar um: coloque o arquivo em public/avatars e uma linha aqui. O id fica gravado
+ * no estado da partida, então nunca reaproveite um id para outra imagem.
+ */
+export const AVATARS = [
+  { id: "amigo-1", label: "Cabelo grisalho e cachimbo" },
+  { id: "amigo-2", label: "Black power e argolas douradas" },
+  { id: "amigo-3", label: "Cachos castanhos e bigode" },
+] as const;
+
+export type AvatarId = (typeof AVATARS)[number]["id"];
+
+const IDS = new Set<string>(AVATARS.map((a) => a.id));
+
+export function isAvatarId(value: unknown): value is AvatarId {
+  return typeof value === "string" && IDS.has(value);
+}
+
+/** Valor vindo de fora (navegador, estado antigo): id desconhecido vira null (avatar com a inicial). */
+export function normalizeAvatar(value: unknown): AvatarId | null {
+  return isAvatarId(value) ? value : null;
+}
+
+export const avatarSrc = (id: AvatarId) => `/avatars/${id}.webp`;
+
+export const avatarLabel = (id: AvatarId) => AVATARS.find((a) => a.id === id)!.label;

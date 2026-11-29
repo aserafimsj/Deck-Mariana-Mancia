@@ -1,3 +1,4 @@
+import type { AvatarId } from "@/lib/avatars";
 import type { HumorLevel, RoomSettings } from "@/lib/game-config";
 
 /**
@@ -22,6 +23,8 @@ export type PlayerStatus = "active" | "left" | "kicked";
 export type PlayerState = {
   id: string;
   nickname: string;
+  /** Avatar escolhido (ver lib/avatars). Ausente em estados antigos = inicial do apelido. */
+  avatar?: AvatarId | null;
   /** Ordem de chegada; define o rodízio do juiz. */
   seat: number;
   status: PlayerStatus;
@@ -92,7 +95,7 @@ export type GameState = {
 export type Actor = { type: "player"; id: string } | { type: "system" };
 
 export type GameAction =
-  | { type: "JOIN"; nickname: string; acceptedLevel4?: boolean }
+  | { type: "JOIN"; nickname: string; avatar?: string | null; acceptedLevel4?: boolean }
   | { type: "LEAVE" }
   | { type: "KICK"; playerId: string }
   | { type: "TRANSFER_HOST"; playerId: string }

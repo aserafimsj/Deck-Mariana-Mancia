@@ -6,6 +6,8 @@ export const localSettingsSchema = z.object({
   vibration: z.boolean().catch(true),
   reducedMotion: z.boolean().catch(false),
   defaultNickname: z.string().max(32).catch(""),
+  /** Id de lib/avatars; null = inicial do apelido. */
+  defaultAvatar: z.string().max(40).nullable().catch(null),
 });
 
 export type LocalSettings = z.infer<typeof localSettingsSchema>;
@@ -15,6 +17,7 @@ export const DEFAULT_LOCAL_SETTINGS: LocalSettings = {
   vibration: true,
   reducedMotion: false,
   defaultNickname: "",
+  defaultAvatar: null,
 };
 
 export const LOCAL_SETTINGS_KEY = "scragbadum:settings:v1";

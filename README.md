@@ -13,7 +13,10 @@ Nome provisório. Party game digital de humor coletivo: uma carta pergunta, cart
 | Parte | Situação |
 |---|---|
 | Partida completa | Criar sala, entrar por código ou link, sala de espera, respostas, revelação, vencedor, placar, fim de partida e jogar novamente. Testado com 3 navegadores jogando juntos. |
-| Tela inicial, Como jogar, Configurações | Funcionando. |
+| Tela inicial | Escolha de avatar e apelido no topo; "Jogar!" cria a sala na hora, "Entrar" vai para o código. |
+| Avatares | Galeria em `public/avatars` + lista em `src/lib/avatars.ts`. Aparecem na sala, no placar e no ranking. Para adicionar: imagem quadrada 256x256 em webp e uma linha na lista (nunca reaproveite um id). |
+| Festa ao vivo (`/festa`) | Um celular só, passando de mão em mão, com tela de "passe o celular" entre as pessoas. Mesmo motor e mesmas telas da partida online; o estado fica no aparelho e funciona sem internet. |
+| Como jogar, Configurações | Funcionando. |
 | Identidade visual (cores, fontes, cartas, botões) | Componentes prontos em `src/components`. |
 | Banco de dados | Esquema completo e regras de acesso (RLS). |
 | Cartas | 107 perguntas e 308 respostas originais nos 4 níveis, em `content/baralho-base.json`. |

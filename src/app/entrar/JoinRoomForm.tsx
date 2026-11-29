@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Level4Warning } from "@/components/room/Level4Warning";
 import { StickyActions } from "@/components/ui/StickyActions";
 import { Button } from "@/components/ui/Button";
+import { ProfileFields } from "@/components/profile/ProfileFields";
 import { Hint, Label, TextInput } from "@/components/ui/Field";
 import { useNicknameField } from "@/hooks/useDefaultNickname";
 import { api } from "@/lib/client/api";
@@ -26,7 +27,7 @@ export function JoinRoomForm() {
     if (!isValidRoomCode(code)) return setError({ field: "code", text: `O código tem ${ROOM_CODE_LENGTH} caracteres.` });
     setBusy(true);
     setError(null);
-    const r = await api.join(code, parsed.data, acceptedLevel4);
+    const r = await api.join(code, parsed.data, nickname.avatar, acceptedLevel4);
     setBusy(false);
     if (r.ok) {
       nickname.remember(parsed.data);
@@ -45,24 +46,13 @@ export function JoinRoomForm() {
         void join();
       }}
     >
-      <div className="grid gap-1.5">
-        <Label htmlFor="nick">Seu apelido</Label>
-        <TextInput
-          id="nick"
-          value={nickname.value}
-          onChange={(e) => {
-            nickname.setValue(e.target.value);
-            setError(null);
-          }}
-          maxLength={NICKNAME_MAX + 8}
-          autoComplete="nickname"
-          aria-invalid={error?.field === "nick"}
-          aria-describedby="nick-hint"
-        />
-        <Hint id="nick-hint" error={error?.field === "nick"}>
-          {error?.field === "nick" ? error.text : `Até ${NICKNAME_MAX} caracteres.`}
-        </Hint>
-      </div>
+      <ProfileFields
+        id="nick"
+        profile={nickname}
+        error={error?.field === "nick" ? error.text : null}
+        hint={`Até ${NICKNAME_MAX} caracteres.`}
+        onEdit={() => setError(null)}
+      />
       <div className="grid gap-1.5">
         <Label htmlFor="code">Código da sala</Label>
         <TextInput

@@ -22,10 +22,12 @@ async function newPlayer(browser: Browser): Promise<Page> {
 
 async function createRoom(page: Page, nickname: string): Promise<string> {
   await page.goto("/");
-  await page.getByRole("link", { name: "Criar sala" }).click();
+  await page.getByRole("button", { name: "Escolher avatar" }).click();
+  await page.getByRole("button", { name: /cachimbo/i }).click();
   await page.getByLabel("Seu apelido").fill(nickname);
-  await page.getByRole("button", { name: "Criar sala" }).click();
+  await page.getByRole("button", { name: /Jogar!/ }).click();
   await page.waitForURL(/\/s\/[A-Z2-9]{5}$/);
+  await expect(page.locator('img[src="/avatars/amigo-1.webp"]').first()).toBeVisible();
   return page.url().split("/s/")[1]!;
 }
 

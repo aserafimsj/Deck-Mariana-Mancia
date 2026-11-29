@@ -1,3 +1,4 @@
+import type { AvatarId } from "@/lib/avatars";
 import type { RoomSettings } from "@/lib/game-config";
 import { isPresent } from "./reducer";
 import type { BlackCard, GameState, Phase, WhiteCard } from "./types";
@@ -30,6 +31,7 @@ export type PlayerView = {
   players: {
     id: string;
     nickname: string;
+    avatar: AvatarId | null;
     seat: number;
     score: number;
     roundsWon: number;
@@ -53,7 +55,7 @@ export type PlayerView = {
   } | null;
   result: {
     winners: string[];
-    ranking: { id: string; nickname: string; score: number; roundsWon: number; rank: number }[];
+    ranking: { id: string; nickname: string; avatar: AvatarId | null; score: number; roundsWon: number; rank: number }[];
     stats: GameStats;
   } | null;
 };
@@ -97,6 +99,7 @@ export function projectFor(s: GameState, playerId: string, now: number): PlayerV
     .map((p) => ({
       id: p.id,
       nickname: p.nickname,
+      avatar: p.avatar ?? null,
       seat: p.seat,
       score: p.score,
       roundsWon: p.roundsWon,
@@ -146,6 +149,7 @@ export function projectFor(s: GameState, playerId: string, now: number): PlayerV
     const ranking = sorted.map((p) => ({
       id: p.id,
       nickname: p.nickname,
+      avatar: p.avatar ?? null,
       score: p.score,
       roundsWon: p.roundsWon,
       rank: 1 + sorted.filter((q) => q.score > p.score).length,

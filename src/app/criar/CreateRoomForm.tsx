@@ -5,7 +5,7 @@ import { useState } from "react";
 import { SettingsControls } from "@/components/room/SettingsControls";
 import { StickyActions } from "@/components/ui/StickyActions";
 import { Button } from "@/components/ui/Button";
-import { Hint, Label, TextInput } from "@/components/ui/Field";
+import { ProfileFields } from "@/components/profile/ProfileFields";
 import { useNicknameField } from "@/hooks/useDefaultNickname";
 import { api } from "@/lib/client/api";
 import { DEFAULT_ROOM_SETTINGS, type RoomSettings } from "@/lib/game-config";
@@ -26,7 +26,7 @@ export function CreateRoomForm() {
     if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Apelido inválido.");
     setBusy(true);
     setError(null);
-    const r = await api.createRoom(parsed.data, settings);
+    const r = await api.createRoom(parsed.data, nickname.avatar, settings);
     if (!r.ok) {
       setBusy(false);
       return setError(r.error.message);
@@ -37,26 +37,14 @@ export function CreateRoomForm() {
 
   return (
     <form onSubmit={submit} className="flex flex-1 flex-col gap-5" noValidate>
-      <div className="grid gap-1.5">
-        <Label htmlFor="nick">Seu apelido</Label>
-        <TextInput
-          id="nick"
-          value={nickname.value}
-          onChange={(e) => {
-            nickname.setValue(e.target.value);
-            setError(null);
-          }}
-          maxLength={NICKNAME_MAX + 8}
-          autoComplete="nickname"
-          placeholder="Como a galera te chama"
-          aria-invalid={error !== null}
-          aria-describedby="nick-hint"
-          autoFocus
-        />
-        <Hint id="nick-hint" error={error !== null}>
-          {error ?? `Até ${NICKNAME_MAX} caracteres. É assim que a galera vai te ver.`}
-        </Hint>
-      </div>
+      <ProfileFields
+        id="nick"
+        profile={nickname}
+        error={error}
+        hint={`Até ${NICKNAME_MAX} caracteres. É assim que a galera vai te ver.`}
+        onEdit={() => setError(null)}
+        autoFocus={!nickname.value}
+      />
 
       {showRules ? (
         <SettingsControls value={settings} onChange={(patch) => setSettings((s) => ({ ...s, ...patch }))} />

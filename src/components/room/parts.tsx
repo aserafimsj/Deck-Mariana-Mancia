@@ -1,15 +1,12 @@
 "use client";
 
+import { PlayerAvatar } from "@/components/profile/PlayerAvatar";
 import type { PlayerView } from "@/engine";
+import type { AvatarId } from "@/lib/avatars";
 
-const AVATAR_COLORS = ["bg-amarelo", "bg-ciano", "bg-rosa", "bg-papel", "bg-vermelho"];
-
-export function Avatar({ name, seat }: { name: string; seat: number }) {
-  return (
-    <span aria-hidden="true" className={`grid size-[38px] shrink-0 place-items-center rounded-full border-2 border-black font-display text-[15px] text-tinta ${AVATAR_COLORS[seat % AVATAR_COLORS.length]}`}>
-      {name.charAt(0).toUpperCase()}
-    </span>
-  );
+/** Avatar da lista de jogadores (imagem escolhida ou inicial). */
+export function Avatar({ name, seat, avatar }: { name: string; seat: number; avatar?: AvatarId | null }) {
+  return <PlayerAvatar name={name} seat={seat} avatar={avatar} />;
 }
 
 export function Tag({ tone, children }: { tone: "host" | "judge" | "ok" | "off"; children: React.ReactNode }) {
@@ -32,7 +29,7 @@ export function PlayerList({ players, meId, showSubmitted, onKick }: { players: 
         <li key={p.id} className="flex min-w-0 items-center gap-3 rounded-xl bg-breu-2 px-3 py-2.5">
           {/* Offline: só o avatar fica apagado; o texto mantém contraste legível. */}
           <span className={p.online ? "" : "opacity-40 grayscale"}>
-            <Avatar name={p.nickname} seat={p.seat} />
+            <Avatar name={p.nickname} seat={p.seat} avatar={p.avatar} />
           </span>
           <span className={`min-w-0 flex-1 truncate font-extrabold ${p.online ? "" : "text-texto-2"}`}>
             {p.nickname}
@@ -60,7 +57,7 @@ export function Scoreboard({ players, highlight, pointsToWin }: { players: Playe
     <ol className="grid gap-2" aria-label="Placar">
       {sorted.map((p) => (
         <li key={p.id} className={`flex items-center gap-2.5 rounded-xl bg-breu-2 px-3 py-2 ${p.score === top && top > 0 ? "shadow-[inset_0_0_0_2px_var(--color-amarelo)]" : ""}`}>
-          <Avatar name={p.nickname} seat={p.seat} />
+          <Avatar name={p.nickname} seat={p.seat} avatar={p.avatar} />
           <span className="min-w-0 flex-1 truncate font-extrabold">{p.nickname}</span>
           <span className={`font-display text-lg text-amarelo tabular-nums ${p.id === highlight ? "animate-[bump_.6s_ease]" : ""}`}>
             <span aria-hidden="true">{p.score}</span>
