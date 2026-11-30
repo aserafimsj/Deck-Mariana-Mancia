@@ -24,6 +24,7 @@ export const AVATARS = [
   { id: "amigo-14", label: "Cabelo longo, barba e tatuagem no pescoço" },
   { id: "amigo-15", label: "Cabelo vermelho e azul com franja" },
   { id: "amigo-16", label: "Cabelo preto ondulado e blusa clara" },
+  { id: "amigo-19", label: "Óculos, bigode enrolado e barba" },
   { id: "robo", label: "Robô de visor azul" },
   { id: "gato-ninja", label: "Gato ninja de faixa vermelha" },
   { id: "ninja-ruiva", label: "Ninja ruiva de máscara" },
